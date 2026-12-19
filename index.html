@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050505">
+<title>For Malak</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ===== Design tokens (palette from the brief) ===== */
+:root{--ivory:#F4F4F5;--g1:#16A34A;--g2:#22C55E;--g3:#4ADE80;--r1:#E11D48;--r2:#BE123C;--y1:#FACC15;--y2:#FDE047;--p1:#FB7185;--p2:#F472B6;
+--serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;--sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{background:#050505;color:var(--ivory);font:400 17px/1.6 var(--sans);overflow-x:hidden}
+/* soft ambient vignettes (static, no repaint cost) */
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:
+radial-gradient(60% 40% at 50% 38%,rgba(190,18,60,.16),transparent 70%),
+radial-gradient(80% 50% at 50% 110%,rgba(22,163,74,.12),transparent 70%),
+radial-gradient(120% 90% at 50% 50%,transparent 55%,#000 100%)}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#bq{z-index:1;will-change:transform,opacity;transform-origin:50% 70%}
+#fx{z-index:6}
+#dim,#warm{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity 1.2s ease}
+#dim{background:#000}
+#warm{background:radial-gradient(70% 50% at 50% 60%,rgba(250,204,21,.18),rgba(251,113,133,.14) 55%,transparent 80%)}
+body.quiet #dim{opacity:.6}body.warm #warm{opacity:1}
+main{position:relative;z-index:2}
+section{min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:12svh 22px;text-align:center}
+h1,h2,.big{font-family:var(--serif);font-weight:500;letter-spacing:.01em}
+/* hero (the bouquet shows through; drag here to spin it) */
+.hero{justify-content:space-between;padding:9svh 22px 5svh;touch-action:pan-y;cursor:grab}
+.hero h1{font-size:clamp(2.4rem,9vw,4.4rem);opacity:0;transform:translateY(12px);transition:opacity 2s,transform 2s}
+.hint{font-size:.74rem;letter-spacing:.2em;text-transform:uppercase;color:#a1a1aa;opacity:0;transition:opacity 2s}
+.hero.on h1{opacity:1;transform:none}.hero.on .hint{opacity:1}
+/* intro: text glides left/right while scaling up */
+#intro{position:fixed;inset:0;z-index:20;background:#050505;display:grid;place-items:center;transition:opacity 1.6s ease}
+#intro.out{opacity:0;pointer-events:none}
+#intro h1{font-size:clamp(2.2rem,10vw,4.5rem);font-style:italic;padding:0 20px;opacity:0;animation:glide 5s cubic-bezier(.45,.05,.25,1) forwards;will-change:transform,opacity}
+@keyframes glide{0%{opacity:0;transform:translateX(-42px) scale(.8)}18%{opacity:1}45%{transform:translateX(34px) scale(.98)}75%{opacity:1;transform:translateX(-18px) scale(1.12)}100%{opacity:0;transform:translateX(0) scale(1.3)}}
+/* check-in */
+.q{max-width:560px;width:100%}
+.q h2{font-size:clamp(1.9rem,6.5vw,2.8rem);line-height:1.15;margin-bottom:1.4rem}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.chip,.btn{font:500 .95rem var(--sans);color:var(--ivory);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:.75rem 1.2rem;cursor:pointer;transition:transform .25s,background .35s,border-color .35s;touch-action:manipulation}
+.chip:active,.btn:active{transform:scale(.95)}
+.chip.on{background:linear-gradient(135deg,var(--r1),var(--p2));border-color:transparent;color:#fff}
+.btn.gold{background:linear-gradient(135deg,var(--y1),var(--p1));color:#1a0a0a;border:0;font-weight:500;padding:.95rem 1.8rem}
+.rp{min-height:3.4em;margin-top:1.3rem;font-family:var(--serif);font-style:italic;font-size:1.3rem;opacity:0;transition:opacity .8s}
+.rp.in{opacity:1}
+textarea{width:100%;margin-top:1.2rem;min-height:92px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.16);color:#fff;font:inherit;padding:14px;resize:none;outline:none}
+textarea:focus{border-color:var(--p1)}
+#breath{width:70px;height:70px;border-radius:50%;margin:.6rem auto 0;background:radial-gradient(circle,rgba(74,222,128,.5),rgba(74,222,128,0) 70%);opacity:0;transition:opacity 1s}
+body.quiet #breath{opacity:1;animation:br 8s ease-in-out infinite}
+@keyframes br{50%{transform:scale(1.9)}}
+/* scroll reveals + letter */
+.rv{opacity:0;transform:translateY(26px);transition:opacity 1s,transform 1s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+.rv.in{opacity:1;transform:none}
+.sub{font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;color:var(--y1)}
+.letter{display:none;max-width:560px;width:100%;text-align:left;padding:34px 26px;border-radius:22px;background:linear-gradient(160deg,#130d0e,#0a0a0b);border:1px solid rgba(250,204,21,.32);box-shadow:0 0 90px rgba(225,29,72,.16)}
+.letter.show{display:block}
+.letter h2{font-size:2.1rem}
+.letter p{font-family:var(--serif);font-size:1.28rem;line-height:1.55;margin:.9rem 0;color:var(--ivory)}
+.letter .big{font-size:2rem;line-height:1.2;color:var(--y2);margin-top:1.5rem}
+.letter .sub{font-family:var(--sans);margin-top:1.8rem}
+.letter .sig{font-style:italic;font-size:1.5rem;color:var(--p1);margin-top:1.6rem}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:1.6rem}
+#notebox{display:none;width:100%;max-width:560px;margin-top:1rem}#notebox.show{display:block}
+.msg{margin-top:1rem;font-family:var(--serif);font-style:italic;font-size:1.2rem;min-height:1.6em}
+#snd{position:fixed;top:max(14px,env(safe-area-inset-top));right:14px;z-index:10;font-size:.78rem;padding:.5rem .9rem;background:rgba(5,5,5,.6)}
+@media(prefers-reduced-motion:reduce){
+html{scroll-behavior:auto}
+#intro h1{animation:fade 2.2s ease forwards}
+.rv{transform:none;transition-duration:.01s}
+body.quiet #breath{animation:none}
+@keyframes fade{0%{opacity:0}30%,70%{opacity:1}100%{opacity:0}}}
+</style>
+</head>
+<body>
+<canvas id="bq"></canvas><div id="dim"></div><div id="warm"></div><canvas id="fx"></canvas>
+<button class="btn" id="snd" aria-pressed="false">♪ Sound off</button>
+<div id="intro"><h1 id="welcome"></h1></div>
+<main id="main"></main>
+
+<script>
+/* =====================================================================
+   CUSTOMISE EVERYTHING HERE  (all wording lives in CONFIG)
+   ===================================================================== */
+const CONFIG={
+  welcome:"Welcome, Malak…",
+  title:"For Malak",
+  hint:"Drag to turn the bouquet · Scroll gently ↓",
+  from:"Mohsin",
+  whatsapp:"212690461515", // digits only, with country code
+  // mode: "one" = pick one, "many" = pick several, "toggle" = comfort switches (2nd value is the action key)
+  steps:[
+    {q:"How are you feeling right now?",mode:"one",o:[
+      ["Heavy","I'm so sorry it feels heavy. You don't have to carry it alone tonight."],
+      ["Tired","Then rest is allowed. Nothing is required of you here."],
+      ["Tender","Tender is okay. Be soft with yourself today."],
+      ["Overwhelmed","One slow breath. Just this one. I'm right here."],
+      ["A little better","I'm so glad. Hold on to that, gently."]]},
+    {q:"What is bothering you the most today?",mode:"many",note:"Anything else on your heart? (just for you)",o:[
+      ["Cramps","Cramps are brutal. Warm water bottle, blanket, and zero guilt about resting."],
+      ["Fatigue","Your body is working so hard. Slow is perfect today."],
+      ["Mood swings","Your feelings are valid, however they swing. None of them is too much."],
+      ["Overwhelm","We can make today smaller. One tiny thing at a time, or nothing at all."]]},
+    {q:"What would feel good right now?",mode:"toggle",o:[
+      ["Need a warm hug","hug"],["Want quiet company","quiet"],["Need distraction","distract"]]}
+  ],
+  hug:"Come here. Imagine my arms around you right now, slow and warm. 🤍",
+  quiet:"I'm here. No words needed. Breathe with the glow.",
+  distract:[
+    "Tell me one tiny thing that made you smile this week.",
+    "Name three sounds you can hear right now. Slowly.",
+    "Let's plan a dream meal together. What's the very first dish?",
+    "If we could be anywhere warm and cozy tomorrow, where would it be?",
+    "Pick your comfort movie. I promise to watch it with you."],
+  envelope:{kicker:"One more thing",title:"I wrote you something.",button:"Open your letter ✉"},
+  letter:[   // [type, text] — types: h, big, p, sub, sig
+    ["h","My Malak,"],
+    ["big","I understand your pain."],
+    ["p","Maybe not all of it, and maybe not the way your body feels it. But I see how much it takes out of you, and I wish I could carry even a little of it for you."],
+    ["p","You're allowed to be tired today. You're allowed to be soft, to be quiet, to cry, to cancel everything. You don't have to be strong for anyone here."],
+    ["big","You are loved by Mohsin."],
+    ["p","Today, tomorrow, and on every ordinary day in between. Not for anything you do, but for exactly who you are."],
+    ["sub","P.S. About Mohsin"],
+    ["p","(Yes, he's writing about himself in the third person. Even this he does a little awkwardly.)"],
+    ["p","He can be clumsy with words, sometimes even a bit dumb about them. He doesn't always know the right thing to say, or the right way to say it, and at this stage he's still not used to all the little nuances of you."],
+    ["p","So please don't hold his awkwardness against him. Be patient with him. And gently teach him how to love you better, because he loves you so much, and he truly wants to learn."],
+    ["sig","With all my heart,<br>Mohsin 🌹"]],
+  squeeze:"A big, warm squeeze, from me to you. 🤍",
+  shareSqueeze:"Malak felt your squeeze 🤍",
+  noteHint:"Write a little note for Mohsin…"
+};
+
+/* ===================== tiny helpers ===================== */
+const $=s=>document.querySelector(s),RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ez=t=>1-Math.pow(1-t,3),sm=t=>t*t*(3-2*t);
+const hx=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16)),mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+const rgb=(a,al=1)=>`rgba(${a.map(Math.round).join()},${al})`;
+
+/* ===================== build the page from CONFIG ===================== */
+$("#welcome").textContent=CONFIG.welcome;
+const TAG={h:"h2",big:"p",p:"p",sub:"p",sig:"p"};
+$("#main").innerHTML=`
+<section class="hero"><h1>${CONFIG.title}</h1><p class="hint">${CONFIG.hint}</p></section>`+
+CONFIG.steps.map((s,i)=>`<section><div class="q rv"><h2>${s.q}</h2>
+<div class="chips" data-i="${i}">${s.o.map((o,j)=>`<button class="chip" data-j="${j}">${o[0]}</button>`).join("")}</div>
+${s.note?`<textarea placeholder="${s.note}"></textarea>`:""}<p class="rp"></p>${s.mode=="toggle"?'<div id="breath"></div>':""}</div></section>`).join("")+
+`<section><div id="envbox" class="rv"><p class="sub">${CONFIG.envelope.kicker}</p><h2 style="font-size:2.6rem;margin:.6rem 0 1.6rem">${CONFIG.envelope.title}</h2>
+<button class="btn gold" id="open">${CONFIG.envelope.button}</button></div>
+<article class="letter" id="ltr">${CONFIG.letter.map(([t,x])=>`<${TAG[t]} class="ln rv ${t=="big"?"big":t=="sub"?"sub":t=="sig"?"sig":""}">${x}</${TAG[t]}>`).join("")}</article>
+<div class="acts rv" id="acts" hidden>
+<button class="btn" id="replay">Replay bloom 🌹</button><button class="btn" id="sq">Send a squeeze 🤍</button><button class="btn" id="nb">Save a little note</button></div>
+<p class="msg rv" id="msg"></p>
+<div id="notebox"><textarea id="nt" placeholder="${CONFIG.noteHint}"></textarea>
+<div class="acts"><button class="btn" id="save">Save</button><button class="btn" id="tell">Send to ${CONFIG.from} (WhatsApp)</button></div></div></section>`;
+const hero=$(".hero");
+
+/* ===================== canvas setup ===================== */
+const cv=$("#bq"),c=cv.getContext("2d"),fxc=$("#fx"),fx=fxc.getContext("2d");
+let W,H,DPR,U,cx,ay,by;           // U = bouquet unit, ay = cone mouth y, by = cone tip y
+function size(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
+  for(const k of[cv,fxc]){k.width=W*DPR;k.height=H*DPR}
+  U=Math.min(W,H*.72)*.5;cx=W/2;ay=H*.74;by=H*.9}
+let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(size,150)});size();
+
+/* ===================== pre-rendered rose sprites (keeps 60fps) ===================== */
+const ROSES=[{hi:"#FB7185",c:"#E11D48",d:"#9F1239"},{hi:"#E11D48",c:"#BE123C",d:"#7F1033"},
+ {hi:"#FBCFE8",c:"#F472B6",d:"#BE185D"},{hi:"#FDA4AF",c:"#FB7185",d:"#BE123C"},{hi:"#FEF08A",c:"#FACC15",d:"#CA8A04"}];
+const NS=9,SZ=220;
+function roseSprite(p,b){                       // b: 0 = tight bud … 1 = fully open
+  const k=document.createElement("canvas");k.width=k.height=SZ;const x=k.getContext("2d"),C=SZ/2,R=SZ*.34;
+  const g=x.createRadialGradient(C,C,R*.4,C,C,C);g.addColorStop(0,rgb(hx(p.c),.1+.3*b));g.addColorStop(1,rgb(hx(p.c),0));
+  x.fillStyle=g;x.fillRect(0,0,SZ,SZ);
+  [[7,1,.62],[6,.82,.46],[5,.64,.32],[4,.46,.2],[3,.3,.1]].forEach(([n,rf,of],i)=>{   // rings, outer → inner
+    const t=i/4,col=t<.5?mix(hx(p.hi),hx(p.c),t*2):mix(hx(p.c),hx(p.d),(t-.5)*2);
+    for(let j=0;j<n;j++){
+      const a=j/n*6.2832+i*.7+(1-b)*.4,sp=R*of*b,px=C+Math.cos(a)*sp,py=C+Math.sin(a)*sp,pr=R*rf*(.5+.5*b);
+      x.beginPath();x.arc(px,py,pr,0,6.2832);x.fillStyle=rgb(col);x.fill();
+      x.lineWidth=1.5;x.strokeStyle=rgb(hx(p.d),.55);x.stroke();
+      x.beginPath();x.arc(px,py,pr*.82,a-.9,a+.9);x.lineWidth=2;x.strokeStyle=rgb(hx(p.hi),.35);x.stroke()}});
+  x.strokeStyle=rgb(hx(p.d),.7);x.lineWidth=2;
+  x.beginPath();x.arc(C+2,C,R*.12,.5,5);x.stroke();x.beginPath();x.arc(C-1,C+1,R*.2,3.5,8.5);x.stroke();
+  return k}
+const SPR=ROSES.map(p=>Array.from({length:NS},(_,s)=>roseSprite(p,s/(NS-1))));
+const HALO=(()=>{const k=document.createElement("canvas");k.width=k.height=256;const x=k.getContext("2d"),g=x.createRadialGradient(128,128,0,128,128,128);
+  g.addColorStop(0,"rgba(251,113,133,.5)");g.addColorStop(.45,"rgba(225,29,72,.16)");g.addColorStop(1,"rgba(225,29,72,0)");x.fillStyle=g;x.fillRect(0,0,256,256);return k})();
+
+/* ===================== bouquet layout (3D: radius, height, azimuth) ===================== */
+const B=[],add=(k,rho,h,az,sz,col)=>B.push({k,rho,h,az,sz,col,i:B.length});
+add("r",0,1.12,0,1.15,1);                                                         // centre rose
+for(let i=0;i<5;i++)add("r",.42,.96,i*1.2566+.3,1,[3,2,4,3,2][i]);               // inner ring
+for(let i=0;i<6;i++)add("r",.76,.7,i*1.0472,.9,[0,1,2,4,0,3][i]);                // outer ring
+for(let i=0;i<9;i++)add("f",.25+(i%3)*.25,.75+((i*37)%10)/25,i*2.4,1,4);          // golden fillers
+const LV=[];for(let i=0;i<9;i++)LV.push({az:i*.698+.2,rho:.95+(i%2)*.15,h:.38+(i%3)*.1,col:i%3}); // fan of big leaves
+const GREEN=["#16A34A","#22C55E","#4ADE80"];
+function proj(rho,h,az,th,tilt){const a=az+th,x=rho*Math.cos(a),z=rho*Math.sin(a),p=1+z*.17;
+  return{x:cx+x*U*p,y:ay-U*(h*Math.cos(tilt)-z*Math.sin(tilt)*.5),z,p}}
+const qp=(x0,y0,x1,y1,x2,y2,t)=>{const u=1-t;return[u*u*x0+2*u*t*x1+t*t*x2,u*u*y0+2*u*t*y1+t*t*y2]};
+function pq(x0,y0,x1,y1,x2,y2,g){c.beginPath();c.moveTo(x0,y0);for(let i=1;i<=16;i++){const p=qp(x0,y0,x1,y1,x2,y2,g*i/16);c.lineTo(p[0],p[1])}c.stroke()}
+function leaf(x0,y0,x1,y1,w,col){const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy)||1,nx=-dy/L*w,ny=dx/L*w,mx=(x0+x1)/2,my=(y0+y1)/2;
+  c.beginPath();c.moveTo(x0,y0);c.quadraticCurveTo(mx+nx,my+ny,x1,y1);c.quadraticCurveTo(mx-nx,my-ny,x0,y0);c.fillStyle=col;c.fill();
+  c.lineWidth=1;c.strokeStyle="rgba(244,244,245,.25)";c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke()}
+
+/* ===================== state + main draw ===================== */
+let tm=-1,started=false,th=0,vel=0,drag=false,tilt=.12,tiltT=.12;const TS=RM?8:1;
+function draw(t){
+  c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,W,H);if(tm<0)return;
+  const done=clamp((tm-6)/2),hg=clamp((tm-2.5)/4);
+  if(hg>0){c.globalAlpha=hg*.9;const s=U*3.2;c.drawImage(HALO,cx-s/2,ay-U*.9-s/2,s,s);c.globalAlpha=1}
+  /* 1 · roots + glowing seed anchor at the bottom centre */
+  const rp=ez(clamp(tm/1.4)),ra=1-.6*clamp((tm-1.2)/1.6);
+  c.lineCap="round";c.lineWidth=1.6;c.strokeStyle=`rgba(244,244,245,${.55*ra})`;
+  for(let i=0;i<7;i++){const d=(i-3)/3,L=H*.06*(1-Math.abs(d)*.3);pq(cx,by,cx+d*U*.25,by+L*.7,cx+d*U*.55,by+L,rp)}
+  c.globalAlpha=clamp(1-(tm-1.4)/1.2)*Math.min(1,tm*2);c.drawImage(HALO,cx-26,by-26,52,52);c.globalAlpha=1;
+  /* 2 · fan of big leaves (behind everything) */
+  LV.map(l=>({...proj(l.rho,l.h,l.az,th,tilt),l,g:ez(clamp((tm-1.6-l.col*.15)/2.5))})).sort((a,b)=>a.z-b.z).forEach(o=>{
+    if(o.g>0)leaf(cx,ay+U*.05,cx+(o.x-cx)*o.g,ay-(ay-o.y)*o.g,U*.11,GREEN[o.l.col])});
+  /* 3 · stems + small leaves (stems grow from the tip) */
+  const items=B.map(r=>({...r,...proj(r.rho,r.h,r.az,th,tilt),g:ez(clamp((tm-.7-r.i*.11)/2.6)),b:sm(clamp((tm-2.8-r.i*.3)/2.6))})).sort((a,b)=>a.z-b.z);
+  for(const r of items){if(r.g<=0)continue;
+    r.q=[cx+(r.x-cx)*.12,by+(r.y-by)*.62];c.strokeStyle=r.k=="f"?"#4ADE80":"#16A34A";c.lineWidth=r.k=="f"?1.4:U*.02;
+    pq(cx,by,r.q[0],r.q[1],r.x,r.y,r.g);
+    if(r.k=="r"&&r.g>.65){const lg=ez(clamp((tm-2-r.i*.12)/2)),s=r.i%2?1:-1;
+      let p=qp(cx,by,r.q[0],r.q[1],r.x,r.y,.62);leaf(p[0],p[1],p[0]+s*U*.26*lg,p[1]-U*.1*lg,U*.06*lg,"#22C55E");
+      p=qp(cx,by,r.q[0],r.q[1],r.x,r.y,.45);leaf(p[0],p[1],p[0]-s*U*.24*lg,p[1]-U*.08*lg,U*.055*lg,"#4ADE80")}}
+  /* 4 · wrapping paper cone, gold ribbon + bow (covers the stem bases) */
+  const cp=ez(clamp((tm-1.2)/1.4));
+  if(cp>0){const y0=by-(by-ay)*cp,w=U*.34*cp,ry=U*.05*cp;
+    c.beginPath();c.ellipse(cx,y0,w,ry,0,0,6.2832);c.fillStyle="#2a0610";c.fill();
+    const g=c.createLinearGradient(0,y0,0,by);g.addColorStop(0,"#BE123C");g.addColorStop(1,"#4c0519");
+    c.beginPath();c.moveTo(cx,by);c.lineTo(cx-w,y0);c.ellipse(cx,y0,w,ry,0,Math.PI,0,true);c.closePath();c.fillStyle=g;c.fill();
+    c.lineWidth=1;c.strokeStyle="rgba(244,244,245,.18)";
+    for(let k=0;k<3;k++){const a=th+k*2.1,fx2=cx+Math.cos(a)*w*.9;if(Math.sin(a)>-.2){c.beginPath();c.moveTo(cx,by);c.lineTo(fx2,y0+ry*Math.sin(a));c.stroke()}}
+    c.beginPath();c.ellipse(cx,y0,w,ry,0,0,Math.PI);c.strokeStyle="rgba(244,244,245,.55)";c.lineWidth=1.5;c.stroke();
+    const yr=y0+(by-y0)*.2,wr=w*.8;c.beginPath();c.ellipse(cx,yr,wr,ry*.8,0,0,Math.PI);c.strokeStyle="#FACC15";c.lineWidth=U*.05;c.stroke();
+    c.fillStyle="#FDE047";[-1,1].forEach(s=>{c.beginPath();c.ellipse(cx+s*U*.09*cp,yr+ry*.9,U*.09*cp,U*.04*cp,s*.5,0,6.2832);c.fill()});
+    c.beginPath();c.arc(cx,yr+ry*.9,U*.028*cp,0,6.2832);c.fillStyle="#FACC15";c.fill()}
+  /* 5 · flower heads (sprites, back → front) */
+  for(const r of items){if(r.g<.12)continue;
+    const p=qp(cx,by,r.q[0],r.q[1],r.x,r.y,r.g),br=1+.02*Math.sin(t*1.3+r.i)*done;
+    if(r.k=="f"){const s=U*.035*Math.min(1,r.g*1.4);
+      c.globalAlpha=.35*r.g;c.drawImage(HALO,p[0]-s*3,p[1]-s*3,s*6,s*6);c.globalAlpha=1;c.fillStyle="#FDE047";
+      for(let k=0;k<3;k++){c.beginPath();c.arc(p[0]+Math.cos(k*2.1+r.az)*s,p[1]+Math.sin(k*2.1+r.az)*s,s*.7,0,6.2832);c.fill()}continue}
+    const rs=U*.27*r.sz*r.p*(.28+.72*r.b)*Math.min(1,r.g*1.6)*br,w=rs/.34,sp=SPR[r.col][Math.round(r.b*(NS-1))],a=r.az*1.7+th*.5,co=Math.cos(a)*DPR,si=Math.sin(a)*DPR;
+    c.setTransform(co,si,-si,co,p[0]*DPR,p[1]*DPR);c.drawImage(sp,-w/2,-w/2,w,w)}
+  c.setTransform(DPR,0,0,DPR,0,0)}
+
+/* ===================== falling petals / bursts (2nd canvas) ===================== */
+const PT=[],PC=["#E11D48","#BE123C","#FB7185","#F472B6","#FACC15"];let fxDirty=false;
+const petal=(o)=>PT.length<110&&PT.push({r:Math.random()*6.28,vr:(Math.random()-.5)*5,s:5+Math.random()*7,l:0,...o});
+function burst(x,y,n){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=60+Math.random()*180;petal({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-120,c:PC[i%5],m:2.2+Math.random()*1.4})}}
+function rain(n){if(RM)n=Math.min(n,8);for(let i=0;i<n;i++)petal({x:Math.random()*W,y:-20-Math.random()*H*.3,vx:(Math.random()-.5)*40,vy:50+Math.random()*70,c:PC[i%5],m:5+Math.random()*3})}
+function drawFx(dt){
+  if(!PT.length){if(fxDirty){fx.setTransform(1,0,0,1,0,0);fx.clearRect(0,0,fxc.width,fxc.height);fxDirty=false}return}
+  fxDirty=true;fx.setTransform(DPR,0,0,DPR,0,0);fx.clearRect(0,0,W,H);
+  for(let i=PT.length-1;i>=0;i--){const p=PT[i];p.l+=dt;if(p.l>p.m){PT.splice(i,1);continue}
+    p.vy=Math.min(p.vy+140*dt,120);p.vx*=1-.9*dt;p.x+=(p.vx+Math.sin(p.l*2+p.r)*22)*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;
+    const co=Math.cos(p.r)*DPR,si=Math.sin(p.r)*DPR;fx.setTransform(co,si,-si,co,p.x*DPR,p.y*DPR);
+    fx.globalAlpha=clamp(p.m-p.l);fx.fillStyle=p.c;fx.beginPath();fx.ellipse(0,0,p.s,p.s*.55,0,0,6.2832);fx.fill()}
+  fx.globalAlpha=1}
+
+/* ===================== main loop (rAF, delta-time based) ===================== */
+let last=performance.now();
+function loop(now){
+  requestAnimationFrame(loop);const dt=Math.min((now-last)/1000,.05);last=now;
+  if(started)tm+=dt*TS;
+  if(!drag){th+=((RM?0:.32*sm(clamp((tm-5)/3)))+vel)*dt;vel*=Math.pow(.04,dt)}   // silky turntable + inertia
+  tilt+=(tiltT-tilt)*Math.min(1,dt*4);
+  draw(now/1000);drawFx(dt);
+  const p=clamp(scrollY/H);                                                      // bouquet drifts back as she scrolls (transform/opacity only)
+  cv.style.transform=`translate3d(0,${-p*H*.1}px,0) scale(${1-p*.25})`;cv.style.opacity=1-p*.7}
+requestAnimationFrame(loop);
+
+/* drag to spin (horizontal) + gentle tilt on mouse move */
+let lx=0,lt=0;
+hero.addEventListener("pointerdown",e=>{drag=true;lx=e.clientX;lt=performance.now()});
+addEventListener("pointermove",e=>{if(e.pointerType=="mouse")tiltT=.12+(e.clientY/H-.5)*.3;if(!drag)return;
+  const n=performance.now(),dx=e.clientX-lx,d=Math.max(n-lt,8)/1000;th+=dx*.009;vel=clamp(dx*.009/d,-4,4);lx=e.clientX;lt=n});
+["pointerup","pointercancel"].forEach(ev=>addEventListener(ev,()=>drag=false));
+
+/* ===================== intro → bloom ===================== */
+function bloom(){tm=0;started=true;th=0;vel=0;hero.classList.remove("on");setTimeout(()=>hero.classList.add("on"),RM?200:6500)}
+const intro=$("#intro");function endIntro(){if(intro.classList.contains("out"))return;intro.classList.add("out");bloom()}
+$("#intro h1").addEventListener("animationend",endIntro);intro.addEventListener("click",endIntro);
+
+/* ===================== check-in interactions ===================== */
+const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add("in")),{threshold:.25});
+document.querySelectorAll(".rv:not(.ln)").forEach(el=>io.observe(el));
+$("#main").addEventListener("click",e=>{
+  const ch=e.target.closest(".chip");if(!ch)return;
+  const box=ch.parentNode,s=CONFIG.steps[box.dataset.i],o=s.o[ch.dataset.j],rp=box.parentNode.querySelector(".rp"),r=ch.getBoundingClientRect();
+  if(s.mode=="one")box.querySelectorAll(".chip").forEach(x=>x.classList.remove("on"));
+  const on=s.mode=="one"?(ch.classList.add("on"),true):ch.classList.toggle("on");
+  let txt=on?o[1]:"";
+  if(s.mode=="toggle"){txt="";
+    if(o[1]=="hug"){document.body.classList.toggle("warm",on);if(on){txt=CONFIG.hug;rain(50)}}
+    if(o[1]=="quiet"){document.body.classList.toggle("quiet",on);if(on)txt=CONFIG.quiet}
+    if(o[1]=="distract"&&on)txt=CONFIG.distract[Math.random()*CONFIG.distract.length|0]}
+  burst(r.left+r.width/2,r.top+r.height/2,on?7:0);
+  rp.classList.remove("in");setTimeout(()=>{rp.textContent=txt;txt&&rp.classList.add("in")},180)});
+
+/* ===================== letter + actions ===================== */
+const msg=$("#msg"),say=t=>{msg.textContent=t;msg.classList.add("in")};
+const share=t=>open("https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(t),"_blank","noopener");
+$("#open").onclick=()=>{
+  $("#envbox").style.display="none";const l=$("#ltr");l.classList.add("show");
+  l.querySelectorAll(".ln").forEach((el,i)=>{el.style.setProperty("--d",(i*.5)+"s");requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add("in")))});
+  l.scrollIntoView({behavior:RM?"auto":"smooth",block:"start"});rain(40);
+  setTimeout(()=>{$("#acts").hidden=false},CONFIG.letter.length*500)};
+$("#replay").onclick=()=>{scrollTo({top:0,behavior:RM?"auto":"smooth"});setTimeout(bloom,RM?0:600)};
+$("#sq").onclick=e=>{const r=e.currentTarget.getBoundingClientRect();burst(r.left+r.width/2,r.top,18);navigator.vibrate&&navigator.vibrate([30,50,30,50,90]);say(CONFIG.squeeze)};
+$("#nb").onclick=()=>{$("#notebox").classList.toggle("show");try{$("#nt").value=localStorage.getItem("malak-note")||""}catch(_){}};
+$("#save").onclick=()=>{try{localStorage.setItem("malak-note",$("#nt").value);say("Saved on this phone, just for you. 🤍")}catch(_){say("Couldn't save here, but you can still send it.")}};
+$("#tell").onclick=()=>share($("#nt").value||CONFIG.shareSqueeze);
+
+/* ===================== optional ambient sound (muted by default, synthesized: no audio files) ===================== */
+let au=null,sOn=false;
+$("#snd").onclick=e=>{
+  if(!au){const A=new(window.AudioContext||window.webkitAudioContext)(),m=A.createGain(),f=A.createBiquadFilter();m.gain.value=0;f.type="lowpass";f.frequency.value=900;f.connect(m);m.connect(A.destination);
+    [110,164.8,220,277.2,329.6,440].forEach((fr,i)=>{const o=A.createOscillator(),g=A.createGain(),l=A.createOscillator(),lg=A.createGain();
+      o.type=i%2?"sine":"triangle";o.frequency.value=fr;o.detune.value=(i-2)*4;g.gain.value=.18/(1+i*.3);
+      l.frequency.value=.05+i*.02;lg.gain.value=.08;l.connect(lg);lg.connect(g.gain);o.connect(g);g.connect(f);o.start();l.start()});
+    au={A,m}}
+  sOn=!sOn;au.A.resume();au.m.gain.setTargetAtTime(sOn?.25:0,au.A.currentTime,1.2);
+  e.currentTarget.textContent=sOn?"♪ Sound on":"♪ Sound off";e.currentTarget.setAttribute("aria-pressed",sOn)};
+</script>
+</body>
+</html>
